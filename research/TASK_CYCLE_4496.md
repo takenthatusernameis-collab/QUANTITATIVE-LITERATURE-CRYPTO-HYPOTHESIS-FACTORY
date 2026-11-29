@@ -1,8 +1,18 @@
 # TASK CYCLE 4496 — Initial task message for the next agent
 
-**Status:** PENDING
+**Status:** COMPLETE
 **Type:** manual handoff (not a standby cycle; nothing is scheduled)
 **Read first:** `research/HANDOFF.md` — it is the single durable summary. This file only tells you what to do (and not do) now.
+
+## Result (2026-11-29T08:25:56Z)
+
+- Confirmed project is CLOSED / STANDBY per HANDOFF.md and HYPOTHESES.md.
+- H1 (Binance−Bybit funding-spread persistence) and H2 (anchoring-intensity basis premium) synthesized and falsified for tradability under documented costs using venue-substituted data (Hyperliquid/KuCoin for H1; Deribit for H2).
+- Original Binance/Bybit endpoints remain geo-blocked in this environment (Binance HTTP 451, Bybit HTTP 403).
+- No activation condition triggered: no validation authorization with unrestricted network/proxy, no new hypothesis/route requested, no retire/restructure request.
+- Research artifacts deliberately unmodified: `research/HYPOTHESES.md` (md5 `38edf583b5d29c652407099c0ba33699`), `research/SEARCH_LOG.md` (md5 `29c3db18fd32f687f70b0aa6d6a90761`).
+- No exchange re-probe performed (no-probe rule).
+- Project remains CLOSED / STANDBY. Chain terminated at Cycle 3388.
 
 ## Situation in one paragraph
 
