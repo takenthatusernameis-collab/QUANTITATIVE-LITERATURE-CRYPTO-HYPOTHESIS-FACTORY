@@ -50,16 +50,13 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: true
 
-      - name: Test controller progress and diagnostic scanning
+      - name: Test research activation gate
         id: controller_tests
         if: ${{ github.event_name == 'push' || inputs.diagnostics_only == true }}
         shell: bash
         run: |
           set -Eeuo pipefail
-          test_venv="$RUNNER_TEMP/controller-tests-venv"
-          python3 -m venv "$test_venv"
-          "$test_venv/bin/python" -m pip install --disable-pip-version-check --no-input pytest numpy requests
-          "$test_venv/bin/python" -m pytest -q tests/test_controller_progress_accounting.py tests/test_workflow_diagnostics_scanner.py tests/test_nonfinite_result_serialization.py tests/test_campaign_resume.py
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
 
       # Sole durable workflow-level diagnostics collector and ledger writer.
       # Do not add a parallel collector workflow, helper script, or second ledger
@@ -717,11 +714,19 @@ jobs:
           echo "::error::Diagnostics ledger could not be pushed and remotely verified."
           exit 1
 
+      - name: Check explicit research activation
+        id: research_activation
+        if: ${{ github.event_name != 'push' && inputs.diagnostics_only != true }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 scripts/project_activation.py --handoff research/HANDOFF.md --github-output "$GITHUB_OUTPUT"
+
       - name: Run general-purpose Kilo agent loop
         id: kilo
         # A workflow-file push is a diagnostics/test activation only: never launch
         # the default 1,000-session worker just because maintainer workflow code changed.
-        if: ${{ github.event_name != 'push' && inputs.diagnostics_only != true }}
+        if: ${{ github.event_name != 'push' && inputs.diagnostics_only != true && steps.research_activation.outputs.active == 'true' }}
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
