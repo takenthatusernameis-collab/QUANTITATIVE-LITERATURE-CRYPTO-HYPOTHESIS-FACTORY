@@ -8,22 +8,20 @@ import subprocess
 from pathlib import PurePosixPath
 from typing import Sequence
 
-_TASK_CYCLE_RE = re.compile(r"^TASK_CYCLE_\\d+\\.md$")
-_BACKUP_RE = re.compile(r"\\.bak(?:\\.|$)", re.IGNORECASE)
+_TASK_CYCLE_RE = re.compile(r"^TASK_CYCLE_\d+\.md$")
+_BACKUP_RE = re.compile(r"\.bak(?:\.|$)", re.IGNORECASE)
 
 
 def is_meaningful_path(path: str) -> bool:
     """Exclude controller bookkeeping, workflow changes and task-cycle churn."""
-    normalized = path.replace("\\\\", "/")
+    normalized = path.replace("\\", "/")
     if normalized == "LITERATURE_CRYPTO_HYPOTHESIS_RESEARCH_PROMPT.txt":
         return True
     parsed = PurePosixPath(normalized)
     if len(parsed.parts) != 2 or parsed.parts[0] != "research" or parsed.suffix.lower() != ".md":
         return False
     name = parsed.name
-    if name in {"HANDOFF.md", "SEARCH_LOG.md.bak"}:
-        return name == "SEARCH_LOG.md.bak" and False
-    if _TASK_CYCLE_RE.fullmatch(name) or name == "HANDOFF.md" or _BACKUP_RE.search(name):
+    if name == "HANDOFF.md" or _TASK_CYCLE_RE.fullmatch(name) or _BACKUP_RE.search(name):
         return False
     return True
 
@@ -39,6 +37,7 @@ def changed_paths(base_sha: str, head_sha: str) -> list[str]:
 
 
 def remote_matches(head_sha: str, verified_remote_sha: str | None) -> bool:
+    """Only credit progress once the exact head has been verified on the remote."""
     return verified_remote_sha is None or head_sha == verified_remote_sha
 
 
